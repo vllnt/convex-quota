@@ -37,9 +37,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Every push to `main` publishes a `canary`, with no repository-variable gate.
 - `refund` skips the write when the allowance's `used` would not change (already
   zero), so a no-op refund no longer re-runs `remaining` subscribers.
-- Internal: CI sets up pnpm through Corepack with every outside action pinned to
-  a commit, only pull-request runs cancel superseded runs, no bot proposes
-  dependency updates, and a test pins the Monday-start week bounds.
+- Internal: CI and Publish set up pnpm through Corepack instead of a third-party
+  action, the privacy guard pins checkout and setup-node to commits, only
+  pull-request CI runs cancel superseded runs, no bot proposes dependency
+  updates, and a test pins the Monday-start week bounds.
 
 ## [0.1.0] - 2026-11-23
 
