@@ -479,6 +479,13 @@ describe("window math", () => {
       timeZone: "UTC",
     });
     expect(sun.periodKey).not.toBe(mon.periodKey);
+    // A Sunday ends the Monday-start week and starts the Sunday-start week.
+    expect(mon.periodKey).toBe("2026-W24");
+    expect(mon.startAt).toBe(Date.UTC(2026, 5, 8));
+    expect(mon.endAt).toBe(Date.UTC(2026, 5, 15));
+    expect(sun.periodKey).toBe("2026-W24-sun");
+    expect(sun.startAt).toBe(Date.UTC(2026, 5, 14));
+    expect(sun.endAt).toBe(Date.UTC(2026, 5, 21));
   });
 
   test("Monday-start week from a Wednesday uses that week's ISO week", () => {
