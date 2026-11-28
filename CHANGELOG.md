@@ -40,7 +40,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Internal: CI and Publish set up pnpm through Corepack instead of a third-party
   action, the privacy guard pins checkout and setup-node to commits, only
   pull-request CI runs cancel superseded runs, no bot proposes dependency
-  updates, and a test pins the Monday-start week bounds.
+  updates, a test pins the Monday-start week bounds, and tests cover every
+  public function's documented behaviour and failure path, including the exact
+  error messages and the `eraseSubject` batch default and cap.
 
 ## [0.1.0] - 2026-11-23
 
