@@ -34,10 +34,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `homepage` points to https://oss.vllnt.com/packages/convex-quota.
 - The `package.json` description and keywords name the problem and the stack
   (Convex, TypeScript, quota, allowance, reset windows).
-- Every push to `main` that touches the package or its shipped docs publishes a
-  `canary`, with no repository-variable gate.
+- Every push to `main` publishes a `canary`, with no repository-variable gate.
 - `refund` skips the write when the allowance's `used` would not change (already
   zero), so a no-op refund no longer re-runs `remaining` subscribers.
+- Internal: CI and Publish set up pnpm through Corepack instead of a third-party
+  action, the privacy guard pins checkout and setup-node to commits, only
+  pull-request CI runs cancel superseded runs, no bot proposes dependency
+  updates, and a test pins the Monday-start week bounds.
 
 ## [0.1.0] - 2026-11-23
 
