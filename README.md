@@ -2,8 +2,6 @@
 
 TypeScript Convex component for quotas and allowances: daily, weekly, monthly, rolling or epoch reset windows per user or key, with a readable remaining count.
 
-![Quotas — @vllnt/convex-quota](https://raw.githubusercontent.com/vllnt/convex-quota/main/.github/assets/thumbnail.png)
-
 ## For coding agents
 
 Docs for the installed version ship in the package: `README.md`, `CHANGELOG.md`, `llms.txt`, `docs/API.md` and typed `src/` under `node_modules/@vllnt/convex-quota/`. Read them before writing code.
@@ -90,6 +88,8 @@ export const playsLeft = query({
   },
 });
 ```
+
+![Quotas — @vllnt/convex-quota](https://raw.githubusercontent.com/vllnt/convex-quota/main/.github/assets/thumbnail.png)
 
 Run `npx convex dev` after mounting so `components.quota` is generated. The host
 authenticates, derives the `subjectRef` (here the caller's `tokenIdentifier`)
