@@ -89,6 +89,8 @@ export const playsLeft = query({
 });
 ```
 
+![Quotas — @vllnt/convex-quota](https://raw.githubusercontent.com/vllnt/convex-quota/main/.github/assets/thumbnail.png)
+
 Run `npx convex dev` after mounting so `components.quota` is generated. The host
 authenticates, derives the `subjectRef` (here the caller's `tokenIdentifier`)
 and owns the limit and the window; the component never sees the end user's
