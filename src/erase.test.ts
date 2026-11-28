@@ -47,6 +47,8 @@ async function scheduledBatches(t: ReturnType<typeof convexTest>) {
   return jobs.map((job) => (job.args[0] as { batch: number }).batch);
 }
 
+// Seeds 501 rows in convex-test; the timeout leaves room over the 5 s default on
+// busy shared hosts.
 test("eraseSubject caps a batch above 500 to 500 rows per pass", async () => {
   const t = convexTest(schema, modules);
   await seed(t, 501);

@@ -16,33 +16,27 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   version. `llms.txt` links shipped files with relative paths and adds an
   Ecosystem link; the README adds Related packages. `docs/API.md` lists the
   package entry points and exported types.
-- `pnpm check:pack` fails when a required file is missing from the tarball or a
-  relative `llms.txt` link does not resolve inside it.
 - The README is rewritten for coding agents: install and a quick start first, an
   API table linked to `docs/API.md`, common tasks, an errors-and-fixes table for
   every `ConvexError` code, limits and gotchas, and compatibility. `docs/API.md`
   documents every public export with its signature, defaults, result shape and
   error codes; `llms.txt` carries the same summary and ends with an Ecosystem
-  block.
+  block. The README shows a listing image.
 - Every public export and `Quota` method has a TSDoc summary.
-- `pnpm lint` runs `pnpm check:docs`, and `pnpm check:pack` type-checks the
-  TypeScript examples in the README and `docs/API.md` against the packed
-  package.
 
 ### Changed
 
 - `homepage` points to https://oss.vllnt.com/packages/convex-quota.
 - The `package.json` description and keywords name the problem and the stack
   (Convex, TypeScript, quota, allowance, reset windows).
-- Every push to `main` publishes a `canary`, with no repository-variable gate.
+- A `canary` build is published to npm on every push to `main`.
 - `refund` skips the write when the allowance's `used` would not change (already
   zero), so a no-op refund no longer re-runs `remaining` subscribers.
-- Internal: CI and Publish set up pnpm through Corepack instead of a third-party
-  action, the privacy guard pins checkout and setup-node to commits, only
-  pull-request CI runs cancel superseded runs, no bot proposes dependency
-  updates, a test pins the Monday-start week bounds, and tests cover every
-  public function's documented behaviour and failure path, including the exact
-  error messages and the `eraseSubject` batch default and cap.
+- Internal: dev dependencies upgraded; CI sets up pnpm through Corepack with
+  pinned actions and no update bot; `pnpm lint` checks the docs; `pnpm check:pack`
+  checks required tarball files, `llms.txt` links and every TypeScript doc
+  example against the packed package; tests cover every public function's
+  documented behaviour and failure path.
 
 ## [0.1.0] - 2026-11-23
 
