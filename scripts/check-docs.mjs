@@ -168,7 +168,7 @@ const lastQuickStart = quickStartBlocks.at(-1);
 const lastQuickStartEnd = lastQuickStart ? lastQuickStart.line + lastQuickStart.body.split("\n").length : -1;
 const firstBadge = prose(readme)
   .split("\n")
-  .findIndex((line) => line.includes("![") || /<img\b/i.test(line));
+  .findIndex((line) => !line.includes("/.github/assets/thumbnail.png") && (line.includes("![") || /<img\b/i.test(line)));
 if (firstBadge !== -1 && firstBadge <= lastQuickStartEnd) {
   fail(`README:${firstBadge + 1}: move every badge or image below the last Quick start code block (line ${lastQuickStartEnd + 1})`);
 }

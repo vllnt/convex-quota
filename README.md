@@ -1,8 +1,8 @@
 # @vllnt/convex-quota
 
-![Quotas — @vllnt/convex-quota](https://raw.githubusercontent.com/vllnt/convex-quota/main/.github/assets/thumbnail.png)
-
 TypeScript Convex component for quotas and allowances: daily, weekly, monthly, rolling or epoch reset windows per user or key, with a readable remaining count.
+
+![Quotas — @vllnt/convex-quota](https://raw.githubusercontent.com/vllnt/convex-quota/main/.github/assets/thumbnail.png)
 
 ## For coding agents
 
