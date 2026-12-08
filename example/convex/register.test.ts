@@ -1,13 +1,19 @@
 import { convexTest } from "convex-test";
 import { expect, test } from "vitest";
+
 import { register } from "../../src/test";
+
 import schema from "./schema";
 
 test("registration exposes loadable component modules under a custom mount name", async () => {
   const t = convexTest(schema, import.meta.glob("./**/*.ts"));
   const calls: string[] = [];
   const modules: Record<string, () => Promise<unknown>> = {};
-  const registerComponent: typeof t.registerComponent = (name, componentSchema, componentModules) => {
+  const registerComponent: typeof t.registerComponent = (
+    name,
+    componentSchema,
+    componentModules,
+  ) => {
     calls.push(name);
     Object.assign(modules, componentModules);
     return t.registerComponent(name, componentSchema, componentModules);

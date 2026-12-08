@@ -1,5 +1,6 @@
-import { defineApp } from "convex/server";
 import idempotency from "@vllnt/convex-idempotency/convex.config";
+import { defineApp } from "convex/server";
+
 import component from "../../src/component/convex.config";
 
 const app = defineApp();

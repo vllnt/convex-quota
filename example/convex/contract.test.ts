@@ -1,9 +1,11 @@
-import { convexTest } from "convex-test";
 import { ConvexError } from "convex/values";
+import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
+import { register } from "../../src/test";
+
 import { api } from "./_generated/api";
 import schema from "./schema";
-import { register } from "../../src/test";
 
 /**
  * Documented contract checks: the exact error `data` for every code in the
@@ -17,8 +19,9 @@ const day = {
   period: "day" as const,
   timeZone: "UTC",
 };
-const base = { subjectRef: "u", key: "k", scope: "s", limit: 5, window: day };
-const refundBase = { subjectRef: "u", key: "k", scope: "s", amount: 1 };
+const base = { key: "k", limit: 5, scope: "s", subjectRef: "u", window: day };
+const refundBase = { amount: 1, key: "k", scope: "s", subjectRef: "u" };
+const eraseBase = { scope: "s", subjectRef: "u" };
 
 function setup() {
   const t = convexTest(schema, modules);
@@ -56,18 +59,18 @@ describe("error codes and messages match docs/API.md", () => {
           message: `${field} must be 1..256 UTF-16 code units`,
         };
         const bad = { ...base, [field]: value };
-        expect(await errorData(t.mutation(api.example.consume, bad))).toEqual(
+        expect(await errorData(t.mutation(api.mutations.consume, bad))).toEqual(
           expected,
         );
-        expect(await errorData(t.query(api.example.remaining, bad))).toEqual(
+        expect(await errorData(t.query(api.queries.remaining, bad))).toEqual(
           expected,
         );
         expect(
           await errorData(
-            t.mutation(api.example.refund, {
+            t.mutation(api.mutations.refund, {
               ...refundBase,
-              periodKey: "p",
               [field]: value,
+              periodKey: "p",
             }),
           ),
         ).toEqual(expected);
@@ -75,9 +78,8 @@ describe("error codes and messages match docs/API.md", () => {
       for (const field of ["subjectRef", "scope"] as const) {
         expect(
           await errorData(
-            t.mutation(api.example.eraseSubject, {
-              subjectRef: "u",
-              scope: "s",
+            t.mutation(api.mutations.eraseSubject, {
+              ...eraseBase,
               [field]: value,
             }),
           ),
@@ -88,7 +90,7 @@ describe("error codes and messages match docs/API.md", () => {
       }
       expect(
         await errorData(
-          t.mutation(api.example.refund, { ...refundBase, periodKey: value }),
+          t.mutation(api.mutations.refund, { ...refundBase, periodKey: value }),
         ),
       ).toEqual({
         code: "INVALID_REF",
@@ -99,9 +101,8 @@ describe("error codes and messages match docs/API.md", () => {
     const maxRef = "😀".repeat(128);
     expect(maxRef.length).toBe(256);
     expect(
-      (await t.mutation(api.example.consume, { ...base, subjectRef: maxRef }))
-        .allowed,
-    ).toBe(true);
+      await t.mutation(api.mutations.consume, { ...base, subjectRef: maxRef }),
+    ).toHaveProperty("allowed", true);
   });
 
   test("INVALID_LIMIT, INVALID_AMOUNT and INVALID_BATCH", async () => {
@@ -119,29 +120,31 @@ describe("error codes and messages match docs/API.md", () => {
       message: "batch must be a positive integer",
     };
     expect(
-      await errorData(t.mutation(api.example.consume, { ...base, limit: 0 })),
+      await errorData(t.mutation(api.mutations.consume, { ...base, limit: 0 })),
     ).toEqual(limit);
     expect(
-      await errorData(t.query(api.example.remaining, { ...base, limit: 1.5 })),
+      await errorData(t.query(api.queries.remaining, { ...base, limit: 1.5 })),
     ).toEqual(limit);
     expect(
-      await errorData(t.mutation(api.example.consume, { ...base, amount: -1 })),
+      await errorData(
+        t.mutation(api.mutations.consume, { ...base, amount: -1 }),
+      ),
     ).toEqual(amount);
     expect(
       await errorData(
-        t.mutation(api.example.refund, {
+        t.mutation(api.mutations.refund, {
           ...refundBase,
-          periodKey: "p",
           amount: 0.5,
+          periodKey: "p",
         }),
       ),
     ).toEqual(amount);
-    for (const value of [0, -1, 1.5, NaN, Infinity]) {
+    for (const value of [0, -1, 1.5, Number.NaN, Infinity]) {
       expect(
         await errorData(
-          t.mutation(api.example.eraseSubject, {
-            subjectRef: "u",
+          t.mutation(api.mutations.eraseSubject, {
             batch: value,
+            subjectRef: "u",
           }),
         ),
       ).toEqual(batch);
@@ -153,9 +156,9 @@ describe("error codes and messages match docs/API.md", () => {
     for (const kind of ["rolling", "epoch"] as const) {
       expect(
         await errorData(
-          t.mutation(api.example.consume, {
+          t.mutation(api.mutations.consume, {
             ...base,
-            window: { kind, durationMs: 0 },
+            window: { durationMs: 0, kind },
           }),
         ),
       ).toEqual({
@@ -164,9 +167,9 @@ describe("error codes and messages match docs/API.md", () => {
       });
       expect(
         await errorData(
-          t.query(api.example.remaining, {
+          t.query(api.queries.remaining, {
             ...base,
-            window: { kind, durationMs: Number.MAX_SAFE_INTEGER - 1 },
+            window: { durationMs: Number.MAX_SAFE_INTEGER - 1, kind },
           }),
         ),
       ).toEqual({
@@ -177,7 +180,7 @@ describe("error codes and messages match docs/API.md", () => {
     const zone = { ...day, timeZone: "Not/AZone" };
     expect(
       await errorData(
-        t.mutation(api.example.consume, { ...base, window: zone }),
+        t.mutation(api.mutations.consume, { ...base, window: zone }),
       ),
     ).toEqual({
       code: "INVALID_TIME_ZONE",
@@ -185,13 +188,13 @@ describe("error codes and messages match docs/API.md", () => {
     });
     expect(
       await errorData(
-        t.query(api.example.remaining, { ...base, window: zone }),
+        t.query(api.queries.remaining, { ...base, window: zone }),
       ),
     ).toEqual({
       code: "INVALID_TIME_ZONE",
       message: "Not/AZone",
     });
-    await t.mutation(api.example.consume, base);
+    await t.mutation(api.mutations.consume, base);
     const mismatch = {
       code: "POLICY_MISMATCH",
       message: "Use a new key to change window policy",
@@ -199,12 +202,12 @@ describe("error codes and messages match docs/API.md", () => {
     const month = { ...day, period: "month" as const };
     expect(
       await errorData(
-        t.mutation(api.example.consume, { ...base, window: month }),
+        t.mutation(api.mutations.consume, { ...base, window: month }),
       ),
     ).toEqual(mismatch);
     expect(
       await errorData(
-        t.query(api.example.remaining, { ...base, window: month }),
+        t.query(api.queries.remaining, { ...base, window: month }),
       ),
     ).toEqual(mismatch);
   });
@@ -214,15 +217,15 @@ describe("window policy is fixed per (scope, subjectRef, key)", () => {
   test("period, durationMs, timeZone spelling and week start changes throw, even after expiry", async () => {
     const t = setup();
     const week = { ...day, period: "week" as const };
-    await t.mutation(api.example.consume, {
+    await t.mutation(api.mutations.consume, {
       ...base,
       key: "week",
       window: week,
     });
-    await t.mutation(api.example.consume, {
+    await t.mutation(api.mutations.consume, {
       ...base,
       key: "roll",
-      window: { kind: "rolling", durationMs: 1000 },
+      window: { durationMs: 1000, kind: "rolling" },
     });
     // Both windows have ended: the rows are expired but keep their policy.
     vi.setSystemTime(NOW + 8 * 86_400_000);
@@ -230,36 +233,37 @@ describe("window policy is fixed per (scope, subjectRef, key)", () => {
       ["week", { ...week, weekStartsOn: "sunday" as const }],
       ["week", { ...week, timeZone: "Etc/UTC" }],
       ["week", { ...week, period: "day" as const }],
-      ["roll", { kind: "rolling" as const, durationMs: 1001 }],
+      ["roll", { durationMs: 1001, kind: "rolling" as const }],
     ] as const) {
       await expect(
-        t.mutation(api.example.consume, { ...base, key, window }),
+        t.mutation(api.mutations.consume, { ...base, key, window }),
       ).rejects.toThrow("POLICY_MISMATCH");
     }
-    // An explicit "monday" is the default week start, so it is the same policy.
+    // An explicit "monday" is the default week start: the same policy.
     expect(
-      (
-        await t.mutation(api.example.consume, {
-          ...base,
-          key: "week",
-          window: { ...week, weekStartsOn: "monday" },
-        })
-      ).allowed,
-    ).toBe(true);
+      await t.mutation(api.mutations.consume, {
+        ...base,
+        key: "week",
+        window: { ...week, weekStartsOn: "monday" },
+      }),
+    ).toHaveProperty("allowed", true);
   });
 });
 
 describe("consume decisions", () => {
   test("an amount above what is left is denied in full and writes nothing", async () => {
     const t = setup();
-    const first = await t.mutation(api.example.consume, { ...base, limit: 3 });
-    const denied = await t.mutation(api.example.consume, {
+    const first = await t.mutation(api.mutations.consume, {
       ...base,
       limit: 3,
-      amount: 3,
     });
-    expect(denied).toMatchObject({ allowed: false, used: 1, remaining: 2 });
-    expect(await t.query(api.example.remaining, { ...base, limit: 3 })).toEqual(
+    const denied = await t.mutation(api.mutations.consume, {
+      ...base,
+      amount: 3,
+      limit: 3,
+    });
+    expect(denied).toMatchObject({ allowed: false, remaining: 2, used: 1 });
+    expect(await t.query(api.queries.remaining, { ...base, limit: 3 })).toEqual(
       {
         limit: 3,
         periodKey: first.periodKey,
@@ -272,42 +276,45 @@ describe("consume decisions", () => {
 
   test("a denied consume does not store its limit", async () => {
     const t = setup();
-    const full = await t.mutation(api.example.consume, { ...base, amount: 5 });
+    const full = await t.mutation(api.mutations.consume, {
+      ...base,
+      amount: 5,
+    });
     expect(
-      await t.mutation(api.example.consume, { ...base, limit: 3 }),
-    ).toMatchObject({ allowed: false, used: 5, remaining: 0, limit: 3 });
+      await t.mutation(api.mutations.consume, { ...base, limit: 3 }),
+    ).toMatchObject({ allowed: false, limit: 3, remaining: 0, used: 5 });
     // refund's remaining uses the stored limit: still 5, not 3.
     expect(
-      await t.mutation(api.example.refund, {
+      await t.mutation(api.mutations.refund, {
         ...refundBase,
         periodKey: full.periodKey,
       }),
-    ).toEqual({ refunded: true, used: 4, remaining: 1 });
+    ).toEqual({ refunded: true, remaining: 1, used: 4 });
   });
 
   test("a lower limit keeps usage and reports used above limit with remaining 0", async () => {
     const t = setup();
-    await t.mutation(api.example.consume, { ...base, amount: 4 });
+    await t.mutation(api.mutations.consume, { ...base, amount: 4 });
     expect(
-      await t.query(api.example.remaining, { ...base, limit: 2 }),
+      await t.query(api.queries.remaining, { ...base, limit: 2 }),
     ).toMatchObject({
-      used: 4,
-      remaining: 0,
       limit: 2,
+      remaining: 0,
+      used: 4,
     });
     expect(
-      await t.mutation(api.example.consume, { ...base, limit: 2 }),
+      await t.mutation(api.mutations.consume, { ...base, limit: 2 }),
     ).toMatchObject({
       allowed: false,
-      used: 4,
       remaining: 0,
+      used: 4,
     });
     expect(
-      await t.mutation(api.example.consume, { ...base, limit: 10 }),
+      await t.mutation(api.mutations.consume, { ...base, limit: 10 }),
     ).toMatchObject({
       allowed: true,
-      used: 5,
       remaining: 5,
+      used: 5,
     });
   });
 });
@@ -315,76 +322,93 @@ describe("consume decisions", () => {
 describe("rolling windows start at the first allowed consume", () => {
   const rolling = {
     ...base,
-    window: { kind: "rolling" as const, durationMs: 60_000 },
+    window: { durationMs: 60_000, kind: "rolling" as const },
   };
 
   test("remaining and a denied consume do not start the window", async () => {
     const t = setup();
-    expect(await t.query(api.example.remaining, rolling)).toMatchObject({
+    expect(await t.query(api.queries.remaining, rolling)).toMatchObject({
       periodKey: `r${NOW.toString()}`,
       resetsAt: NOW + 60_000,
       used: 0,
     });
     expect(
-      (await t.mutation(api.example.consume, { ...rolling, amount: 6 }))
-        .allowed,
-    ).toBe(false);
+      await t.mutation(api.mutations.consume, { ...rolling, amount: 6 }),
+    ).toHaveProperty("allowed", false);
     vi.setSystemTime(NOW + 1000);
-    expect(await t.mutation(api.example.consume, rolling)).toMatchObject({
+    expect(await t.mutation(api.mutations.consume, rolling)).toMatchObject({
       allowed: true,
       periodKey: `r${(NOW + 1000).toString()}`,
       resetsAt: NOW + 61_000,
     });
     // The started window is reused until it ends, then reads as zero usage.
     vi.setSystemTime(NOW + 60_999);
-    expect((await t.query(api.example.remaining, rolling)).used).toBe(1);
+    expect(await t.query(api.queries.remaining, rolling)).toHaveProperty(
+      "used",
+      1,
+    );
     vi.setSystemTime(NOW + 61_000);
-    expect((await t.query(api.example.remaining, rolling)).used).toBe(0);
+    expect(await t.query(api.queries.remaining, rolling)).toHaveProperty(
+      "used",
+      0,
+    );
   });
 });
 
 describe("refund misses", () => {
   test("a wrong periodKey returns the stored row's numbers and writes nothing", async () => {
     const t = setup();
-    const consumed = await t.mutation(api.example.consume, {
+    const consumed = await t.mutation(api.mutations.consume, {
       ...base,
       amount: 2,
     });
     expect(
-      await t.mutation(api.example.refund, {
+      await t.mutation(api.mutations.refund, {
         ...refundBase,
         periodKey: "1999-01-01",
       }),
-    ).toEqual({ refunded: false, used: 2, remaining: 3 });
-    expect((await t.query(api.example.remaining, base)).used).toBe(2);
+    ).toEqual({ refunded: false, remaining: 3, used: 2 });
+    expect(await t.query(api.queries.remaining, base)).toHaveProperty(
+      "used",
+      2,
+    );
     expect(
-      await t.mutation(api.example.refund, {
+      await t.mutation(api.mutations.refund, {
         ...refundBase,
         periodKey: consumed.periodKey,
       }),
-    ).toEqual({ refunded: true, used: 1, remaining: 4 });
+    ).toEqual({ refunded: true, remaining: 4, used: 1 });
   });
 });
 
 describe("isolation", () => {
   test("a second mount and another subject keep their own rows", async () => {
     const t = setup();
-    await t.mutation(api.example.consume, base);
-    await t.mutation(api.example.consume, { ...base, subjectRef: "other" });
-    expect((await t.mutation(api.example.consumeSecondary, base)).used).toBe(1);
-    expect((await t.query(api.example.remaining, base)).used).toBe(1);
+    await t.mutation(api.mutations.consume, base);
+    await t.mutation(api.mutations.consume, { ...base, subjectRef: "other" });
     expect(
-      await t.mutation(api.example.eraseSubject, {
-        subjectRef: "u",
+      await t.mutation(api.mutations.consumeSecondary, base),
+    ).toHaveProperty("used", 1);
+    expect(await t.query(api.queries.remaining, base)).toHaveProperty(
+      "used",
+      1,
+    );
+    expect(
+      await t.mutation(api.mutations.eraseSubject, {
         scope: "s",
+        subjectRef: "u",
       }),
     ).toBe(1);
-    expect((await t.query(api.example.remaining, base)).used).toBe(0);
+    expect(await t.query(api.queries.remaining, base)).toHaveProperty(
+      "used",
+      0,
+    );
     expect(
-      (await t.query(api.example.remaining, { ...base, subjectRef: "other" }))
-        .used,
-    ).toBe(1);
+      await t.query(api.queries.remaining, { ...base, subjectRef: "other" }),
+    ).toHaveProperty("used", 1);
     // The second mount's row survived the erase on the first mount.
-    expect((await t.mutation(api.example.consumeSecondary, base)).used).toBe(2);
+    expect(
+      await t.mutation(api.mutations.consumeSecondary, base),
+    ).toHaveProperty("used", 2);
   });
 });

@@ -6,8 +6,18 @@ import { readFileSync } from "node:fs";
 // installed version; `pnpm check:pack` verifies they resolve in the tarball.
 const index = readFileSync("llms.txt", "utf8");
 assert.ok(index.startsWith("# @vllnt/convex-quota\n"));
-for (const link of ["[README](./README.md)", "[API Reference](./docs/API.md)", "[Changelog](./CHANGELOG.md)"]) {
+[
+  "[README](./README.md)",
+  "[API Reference](./docs/API.md)",
+  "[Changelog](./CHANGELOG.md)",
+].forEach((link) => {
   assert.ok(index.includes(link), `llms.txt is missing ${link}`);
-}
-assert.ok(index.includes("node_modules/@vllnt/convex-quota/"), "llms.txt is missing the coding-agent note");
-assert.ok(index.includes("(https://oss.vllnt.com/llms.txt)"), "llms.txt is missing the Ecosystem link");
+});
+assert.ok(
+  index.includes("node_modules/@vllnt/convex-quota/"),
+  "llms.txt is missing the coding-agent note",
+);
+assert.ok(
+  index.includes("(https://oss.vllnt.com/llms.txt)"),
+  "llms.txt is missing the Ecosystem link",
+);

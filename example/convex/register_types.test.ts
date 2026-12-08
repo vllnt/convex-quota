@@ -1,8 +1,10 @@
-import { convexTest } from "convex-test";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { convexTest } from "convex-test";
 import { expect, expectTypeOf, test } from "vitest";
+
 import { register } from "../../src/test";
+
 import schema from "./schema";
 
 /**
@@ -20,7 +22,10 @@ test("register accepts the example app's schema", () => {
 
 test("register accepts a host schema with unrelated tables", () => {
   const hostSchema = defineSchema({
-    todos: defineTable({ text: v.string(), done: v.boolean() }).index("by_done", ["done"]),
+    todos: defineTable({ done: v.boolean(), text: v.string() }).index(
+      "by_done",
+      ["done"],
+    ),
   });
   const t = convexTest(hostSchema, modules);
   register(t);
@@ -29,8 +34,12 @@ test("register accepts a host schema with unrelated tables", () => {
 
 test("register rejects values that are not a convex-test instance", () => {
   expectTypeOf<Parameters<typeof register>[0]>().not.toBeAny();
-  // @ts-expect-error a string is not a convex-test instance
-  expect(() => register("not a convex-test instance")).toThrow(TypeError);
-  // @ts-expect-error an object without registerComponent is rejected
-  expect(() => register({ query: () => undefined })).toThrow(TypeError);
+  expect(() => {
+    // @ts-expect-error a string is not a convex-test instance
+    register("not a convex-test instance");
+  }).toThrow(TypeError);
+  expect(() => {
+    // @ts-expect-error an object without registerComponent is rejected
+    register({ query: () => 0 });
+  }).toThrow(TypeError);
 });
