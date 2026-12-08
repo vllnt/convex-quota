@@ -110,6 +110,7 @@ export class Quota {
    * `used + amount` stays within `limit`; a denied call writes nothing. Not
    * idempotent.
    */
+  // eslint-disable-next-line max-params -- published positional signature; an options object would break callers, so it waits for the next major
   consume(
     ctx: RunMutationCtx,
     subjectRef: string,
@@ -132,6 +133,7 @@ export class Quota {
    * Read the current window's usage without writing. A subscription does not
    * refresh when the window resets on its own.
    */
+  // eslint-disable-next-line max-params -- published positional signature; an options object would break callers, so it waits for the next major
   remaining(
     ctx: RunQueryCtx,
     subjectRef: string,
@@ -153,6 +155,7 @@ export class Quota {
    * Give `amount` units back, clamped at zero, if `periodKey` matches
    * the stored, unexpired window. Privileged and not idempotent.
    */
+  // eslint-disable-next-line max-params -- published positional signature; an options object would break callers, so it waits for the next major
   refund(
     ctx: RunMutationCtx,
     subjectRef: string,
@@ -175,6 +178,7 @@ export class Quota {
    * pass, scheduling more passes while a pass is full. Returns the first
    * pass's count.
    */
+  // eslint-disable-next-line max-params -- published positional signature; an options object would break callers, so it waits for the next major
   eraseSubject(
     ctx: RunMutationCtx,
     subjectRef: string,

@@ -485,7 +485,7 @@ export default defineSchema({});
 - Server-sourced windows: a skewed client clock cannot pick the period.
 - Never take `limit`, `amount`, `scope` or the window from an untrusted caller,
   and call `refund` only from verified host records.
-- The functions in the repository's `example/convex/example.ts` are
+- The functions in the repository's `example/convex/` folder are
   unauthenticated test fixtures, not production endpoints.
 
 See [docs/API.md](./docs/API.md).

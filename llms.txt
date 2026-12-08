@@ -30,7 +30,7 @@ Docs for the installed version ship in the package: `README.md`, `CHANGELOG.md`,
 
 Repository only, not in the npm package:
 
-- [Example wrapper](https://github.com/vllnt/convex-quota/blob/main/example/convex/example.ts): Unauthenticated test fixtures, not production endpoints
+- [Example wrapper](https://github.com/vllnt/convex-quota/tree/main/example/convex): Unauthenticated test fixtures, not production endpoints
 - [Example tests](https://github.com/vllnt/convex-quota/blob/main/example/convex/example.test.ts): `convex-test` integration tests, not real OCC proof
 - [Idempotency tests](https://github.com/vllnt/convex-quota/blob/main/example/convex/idempotency.test.ts): `consume` and `refund` made retry-safe with `@vllnt/convex-idempotency`
 - [Contributing](https://github.com/vllnt/convex-quota/blob/main/CONTRIBUTING.md): Development setup, validation commands, release workflow

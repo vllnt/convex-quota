@@ -12,7 +12,8 @@
     "CHANGELOG.md",
     "llms.txt",
     "!src/**/*.test.*",
-    "!src/**/*.spec.*"],
+    "!src/**/*.spec.*"
+  ],
   "exports": {
     "./package.json": "./package.json",
     ".": {
@@ -51,7 +52,7 @@
     "preversion": "pnpm install --frozen-lockfile && pnpm build && pnpm test:coverage && pnpm typecheck && pnpm generate:llms",
     "check:release": "node scripts/check-release.mjs",
     "check:pack": "node scripts/check-pack.mjs",
-    "check:docs": "node scripts/check-docs.mjs",
+    "check:docs": "node scripts/check-documentation.mjs",
     "check:agents": "node -e \"const f=require('node:fs');if(!f.existsSync('AGENTS.md')||f.existsSync('CLAUDE.md')||f.existsSync('.claude'))process.exit(1)\"",
     "codegen": "pnpm convex codegen --component-dir ./src/component"
   },
@@ -60,10 +61,11 @@
   },
   "devDependencies": {
     "@edge-runtime/vm": "^5.0.0",
+    "@types/node": "^26.6.11",
     "@typescript/native": "npm:typescript@7.0.2",
     "@vitest/coverage-v8": "^5.1.1",
     "@vllnt/convex-idempotency": "^0.2.0",
-    "@vllnt/eslint-config": "2.2.0",
+    "@vllnt/eslint-config": "^2.4.0",
     "@vllnt/typescript": "3.0.1",
     "convex": "^1.51.0",
     "convex-test": "^0.0.73",

@@ -5,7 +5,7 @@ import { extractLinks } from "./markdown-links.mjs";
 describe("extractLinks", () => {
   test("returns inline link and image targets, with or without a title", () => {
     const markdown = [
-      "See the [API](./docs/API.md) and [changes](./CHANGELOG.md \"Changelog\").",
+      'See the [API](./docs/API.md) and [changes](./CHANGELOG.md "Changelog").',
       "![logo](<./assets/logo file.png>) and [site](https://example.com).",
     ].join("\n");
     expect(extractLinks(markdown)).toEqual([
@@ -21,20 +21,34 @@ describe("extractLinks", () => {
       "Read the [api][] and the [log][changes].",
       "",
       "[api]: ./docs/API.md",
-      "   [changes]: <./CHANGELOG.md> \"Changelog\"",
+      '   [changes]: <./CHANGELOG.md> "Changelog"',
       "[readme]: ./README.md 'Readme'",
       "[license]: ./LICENSE (License)",
     ].join("\n");
-    expect(extractLinks(markdown)).toEqual(["./docs/API.md", "./CHANGELOG.md", "./README.md", "./LICENSE"]);
+    expect(extractLinks(markdown)).toEqual([
+      "./docs/API.md",
+      "./CHANGELOG.md",
+      "./README.md",
+      "./LICENSE",
+    ]);
   });
 
   test("keeps anchors on targets and returns anchor-only links", () => {
-    const markdown = "[Top](#top), [Window](./docs/API.md#window-kinds)\n\n[ref]: ./README.md#install";
-    expect(extractLinks(markdown)).toEqual(["#top", "./docs/API.md#window-kinds", "./README.md#install"]);
+    const markdown =
+      "[Top](#top), [Window](./docs/API.md#window-kinds)\n\n[ref]: ./README.md#install";
+    expect(extractLinks(markdown)).toEqual([
+      "#top",
+      "./docs/API.md#window-kinds",
+      "./README.md#install",
+    ]);
   });
 
   test("returns targets in source order across both forms", () => {
-    expect(extractLinks("[a]: ./a.md\n[b](./b.md)\n[c]: ./c.md")).toEqual(["./a.md", "./b.md", "./c.md"]);
+    expect(extractLinks("[a]: ./a.md\n[b](./b.md)\n[c]: ./c.md")).toEqual([
+      "./a.md",
+      "./b.md",
+      "./c.md",
+    ]);
   });
 
   test("ignores code spans, fenced code blocks and footnotes", () => {
@@ -55,8 +69,12 @@ describe("extractLinks", () => {
   });
 
   test("keeps one level of balanced parentheses in a target", () => {
-    const markdown = "[Foo](https://en.wikipedia.org/wiki/Foo_(bar)) and [doc](./a_(b).md \"Title\").";
-    expect(extractLinks(markdown)).toEqual(["https://en.wikipedia.org/wiki/Foo_(bar)", "./a_(b).md"]);
+    const markdown =
+      '[Foo](https://en.wikipedia.org/wiki/Foo_(bar)) and [doc](./a_(b).md "Title").';
+    expect(extractLinks(markdown)).toEqual([
+      "https://en.wikipedia.org/wiki/Foo_(bar)",
+      "./a_(b).md",
+    ]);
   });
 
   test("returns nothing for text without links", () => {
